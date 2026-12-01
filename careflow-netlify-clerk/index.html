@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareFlow — Hospital Dashboard</title>
+<style>
+:root{--bg:#f5f7fb;--panel:#fff;--ink:#172033;--muted:#788398;--line:#e8edf4;--blue:#356df3;--blue-soft:#edf3ff;--green:#15966b;--green-soft:#e9f8f1;--amber:#c78318;--amber-soft:#fff5df;--red:#d34d5b;--red-soft:#fff0f1;--nav:#111b31}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit}.app{min-height:100vh;display:grid;grid-template-columns:250px 1fr}
+.sidebar{background:var(--nav);color:#dce5f5;padding:24px 16px;display:flex;flex-direction:column;gap:28px}
+.brand{display:flex;align-items:center;gap:11px;padding:0 10px;font-size:19px;font-weight:750;letter-spacing:-.4px;color:#fff}
+.brand-mark{height:34px;width:34px;border-radius:11px;background:#356df3;display:grid;place-items:center;font-size:21px;font-weight:800}
+.nav-label{font-size:10px;text-transform:uppercase;letter-spacing:1.4px;color:#8190aa;padding:0 12px;margin:5px 0 8px}
+nav{display:grid;gap:5px}.nav-item{border:0;background:transparent;color:#aebbd0;text-align:left;padding:11px 12px;border-radius:9px;display:flex;align-items:center;gap:12px;cursor:pointer;width:100%;font-weight:550}
+.nav-item:hover,.nav-item.active{background:#243453;color:#fff}.nav-icon{width:19px;text-align:center;font-size:16px}
+.sidebar-bottom{margin-top:auto;border-top:1px solid #2b3850;padding:18px 10px 4px;color:#9aa8be;font-size:12px;line-height:1.6}
+.main{min-width:0}.topbar{height:74px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px;position:sticky;top:0;z-index:2}
+.crumb{color:var(--muted)}.crumb strong{color:var(--ink)}.top-actions{display:flex;align-items:center;gap:16px}.icon-btn{border:1px solid var(--line);background:#fff;border-radius:10px;width:38px;height:38px;cursor:pointer}.profile{display:flex;align-items:center;gap:10px}.avatar{height:36px;width:36px;border-radius:50%;background:#e5edff;color:#315fd0;display:grid;place-items:center;font-weight:750}.profile small{display:block;color:var(--muted);margin-top:2px}
+.content{padding:30px 32px;max-width:1500px;margin:auto}.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:24px}.page-head h1{font-size:26px;letter-spacing:-.8px;margin:0 0 7px}.page-head p{margin:0;color:var(--muted)}.primary{background:var(--blue);color:#fff;border:0;padding:11px 15px;border-radius:9px;font-weight:650;cursor:pointer;box-shadow:0 4px 10px #356df326}.primary:hover{background:#245bdc}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:20px}.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;box-shadow:0 2px 8px #17203305}.stat{padding:18px}.stat-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:12px;font-weight:600}.stat-icon{height:34px;width:34px;border-radius:10px;background:var(--blue-soft);display:grid;place-items:center;color:var(--blue);font-size:16px}.stat-value{font-size:27px;font-weight:760;letter-spacing:-1px;margin:13px 0 5px}.stat-foot{font-size:11px;color:var(--muted)}.up{color:var(--green);font-weight:700}
+.grid-main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,.9fr);gap:18px;margin-bottom:20px}.panel{padding:20px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.panel h2{font-size:15px;margin:0}.sub{font-size:12px;color:var(--muted);margin-top:5px}.select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;color:#596579}
+.chart{height:205px;display:flex;align-items:flex-end;gap:13px;padding:10px 4px 0;border-bottom:1px solid var(--line);background:repeating-linear-gradient(to bottom,transparent 0,transparent 49px,#edf0f5 50px)}
+.bar-group{height:100%;flex:1;display:flex;align-items:flex-end;justify-content:center;gap:4px;position:relative}.bar{width: min(16px,40%);border-radius:5px 5px 0 0;background:#356df3}.bar.alt{background:#b8cafa}.bar-label{position:absolute;bottom:-23px;font-size:10px;color:var(--muted)}
+.legend{display:flex;gap:16px;margin-top:31px;color:var(--muted);font-size:11px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#356df3}.dot.alt{background:#b8cafa}
+.activity{display:grid;gap:17px}.activity-item{display:flex;gap:11px;align-items:flex-start}.activity-icon{width:31px;height:31px;border-radius:9px;background:var(--green-soft);color:var(--green);display:grid;place-items:center;flex:none}.activity-item:nth-child(2) .activity-icon{background:var(--blue-soft);color:var(--blue)}.activity-item:nth-child(3) .activity-icon{background:var(--amber-soft);color:var(--amber)}.activity-item p{margin:0;line-height:1.45;font-size:12px}.activity-item small{color:var(--muted);display:block;margin-top:4px}
+.table-panel{padding:0;overflow:hidden}.table-head{padding:20px 20px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px}.table-tools{display:flex;gap:9px;flex-wrap:wrap}.search{border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-width:190px;outline:none}.search:focus{border-color:#9db8ff}table{width:100%;border-collapse:collapse;white-space:nowrap}th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);font-weight:700;background:#fafbfd;padding:12px 20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}td{padding:14px 20px;border-bottom:1px solid #f0f2f6;font-size:12px}tbody tr:last-child td{border-bottom:0}.patient{display:flex;align-items:center;gap:9px;font-weight:650}.mini-avatar{width:29px;height:29px;border-radius:50%;background:#edf1fa;display:grid;place-items:center;color:#52617a;font-size:10px;font-weight:750}.muted{color:var(--muted)}.status{display:inline-block;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:700}.confirmed{background:var(--green-soft);color:var(--green)}.pending{background:var(--amber-soft);color:var(--amber)}.cancelled{background:var(--red-soft);color:var(--red)}.view-link{color:var(--blue);text-decoration:none;font-weight:650}.table-wrap{overflow-x:auto}
+.page-section{display:none}.page-section.active{display:block}.empty-panel{padding:45px 20px;text-align:center;color:var(--muted)}.notice{background:#fff8e8;border:1px solid #f4e3b8;color:#795b1d;padding:12px 14px;border-radius:10px;font-size:12px;margin-bottom:18px}
+@media(max-width:1050px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-main{grid-template-columns:1fr}}
+@media(max-width:720px){.app{grid-template-columns:1fr}.sidebar{padding:14px;gap:14px}.brand{padding:0 4px}.sidebar nav{display:flex;overflow-x:auto}.nav-label,.sidebar-bottom{display:none}.nav-item{width:auto;white-space:nowrap;padding:9px 11px}.topbar{height:60px;padding:0 16px}.content{padding:22px 15px}.page-head{align-items:flex-start;flex-direction:column}.cards{gap:10px}.stat{padding:14px}.stat-value{font-size:23px}.profile div:last-child{display:none}.table-head{align-items:flex-start;flex-direction:column}.search{min-width:0;width:100%}.table-tools{width:100%}.table-tools select{flex:1}}
+
+#auth-gate{position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#101a30,#1e3153);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+.auth-card{width:min(100%,460px);background:#fff;border-radius:18px;padding:26px;box-shadow:0 25px 80px #0005;text-align:center}
+.auth-brand{display:flex;justify-content:center;align-items:center;gap:10px;font-size:20px;font-weight:800;margin-bottom:8px}
+.auth-card p{color:#788398;margin:0 0 20px}
+#clerk-sign-in{display:flex;justify-content:center}
+#app-shell{display:none}
+#clerk-user-button{display:flex;align-items:center}
+#live-api-panel{margin:0 0 18px}
+#live-api-output{font:12px ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;color:#536078;background:#f8faff;padding:12px;border-radius:8px}
+.api-state{font-size:12px;color:#788398;margin:8px 0}
+
+</style>
+</head>
+<body>
+<div id="auth-gate">
+  <div class="auth-card">
+    <div class="auth-brand"><span class="brand-mark">+</span> CareFlow Hospital</div>
+    <h2 style="margin:12px 0 8px">Staff sign in</h2>
+    <p>Sign in with your hospital staff account to access the dashboard.</p>
+    <div id="clerk-sign-in"></div>
+    <p style="font-size:11px;margin:18px 0 0">Access is restricted to staff accounts assigned a hospital role.</p>
+  </div>
+</div>
+<div class="app" id="app-shell">
+<aside class="sidebar">
+  <div class="brand"><span class="brand-mark">+</span> CareFlow <span style="font-size:10px;color:#8ea0bd;font-weight:500">HOSPITAL</span></div>
+  <div>
+    <div class="nav-label">Workspace</div>
+    <nav>
+      <button class="nav-item active" data-page="overview"><span class="nav-icon">▦</span>Overview</button>
+      <button class="nav-item" data-page="appointments"><span class="nav-icon">▣</span>Appointments</button>
+      <button class="nav-item" data-page="patients"><span class="nav-icon">♙</span>Patients</button>
+      <button class="nav-item" data-page="doctors"><span class="nav-icon">⚕</span>Doctors</button>
+      <button class="nav-item" data-page="analytics"><span class="nav-icon">▥</span>Analytics</button>
+      <button class="nav-item" data-page="notifications"><span class="nav-icon">♢</span>Notifications</button>
+    </nav>
+  </div>
+  <div>
+    <div class="nav-label">Management</div>
+    <nav><button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span>Settings</button></nav>
+  </div>
+  <div class="sidebar-bottom">CareFlow Hospital Dashboard<br>Demo interface · v1.0<br><span style="color:#6f819e">Connect your secure n8n API before production.</span></div>
+</aside>
+<main class="main">
+<header class="topbar">
+  <div class="crumb">Workspace / <strong id="crumb">Overview</strong></div>
+  <div class="top-actions"><button class="icon-btn" title="Notifications" onclick="showPage('notifications')">♧</button><div id="clerk-user-button"></div></div>
+</header>
+<div class="content">
+<section class="page-section active" id="overview">
+  <div class="page-head"><div><h1>Good morning, Admin 👋</h1><p>Here's what's happening at your hospital today.</p></div><button class="primary" onclick="showPage('appointments')">＋ View appointments</button></div>
+  <div class="notice"><strong>Demo mode:</strong> The figures and appointments below are sample data. This dashboard is not yet connected to your live hospital records.</div>
+  <div class="panel" id="live-api-panel">
+    <div class="panel-head"><div><h2>Secure n8n connection</h2><div class="sub">Authenticated request through a Netlify Function</div></div><span class="status pending" id="api-status-pill">Not tested</span></div>
+    <div class="api-state" id="api-status-text">Sign in to test your dashboard API connection.</div>
+    <pre id="live-api-output">No live response received yet.</pre>
+  </div>
+  <div class="cards">
+    <div class="stat"><div class="stat-top">Total appointments <span class="stat-icon">▣</span></div><div class="stat-value">128</div><div class="stat-foot"><span class="up">↑ 12%</span> compared with last week</div></div>
+    <div class="stat"><div class="stat-top">Today's appointments <span class="stat-icon">◷</span></div><div class="stat-value">24</div><div class="stat-foot">Across all departments</div></div>
+    <div class="stat"><div class="stat-top">Registered patients <span class="stat-icon">♙</span></div><div class="stat-value">1,284</div><div class="stat-foot"><span class="up">↑ 8%</span> this month</div></div>
+    <div class="stat"><div class="stat-top">Available doctors <span class="stat-icon">⚕</span></div><div class="stat-value">12</div><div class="stat-foot">Demo directory count</div></div>
+  </div>
+  <div class="grid-main">
+    <div class="panel"><div class="panel-head"><div><h2>Appointment overview</h2><div class="sub">Weekly appointment activity · sample data</div></div><select class="select"><option>Last 7 days</option><option>Last 30 days</option></select></div>
+      <div class="chart" aria-label="Sample weekly appointments chart">
+        <div class="bar-group"><span class="bar" style="height:48%"></span><span class="bar alt" style="height:26%"></span><span class="bar-label">Mon</span></div>
+        <div class="bar-group"><span class="bar" style="height:68%"></span><span class="bar alt" style="height:35%"></span><span class="bar-label">Tue</span></div>
+        <div class="bar-group"><span class="bar" style="height:57%"></span><span class="bar alt" style="height:29%"></span><span class="bar-label">Wed</span></div>
+        <div class="bar-group"><span class="bar" style="height:82%"></span><span class="bar alt" style="height:42%"></span><span class="bar-label">Thu</span></div>
+        <div class="bar-group"><span class="bar" style="height:72%"></span><span class="bar alt" style="height:32%"></span><span class="bar-label">Fri</span></div>
+        <div class="bar-group"><span class="bar" style="height:92%"></span><span class="bar alt" style="height:48%"></span><span class="bar-label">Sat</span></div>
+        <div class="bar-group"><span class="bar" style="height:39%"></span><span class="bar alt" style="height:20%"></span><span class="bar-label">Sun</span></div>
+      </div><div class="legend"><span><i class="dot"></i>Confirmed</span><span><i class="dot alt"></i>Pending</span></div>
+    </div>
+    <div class="panel"><div class="panel-head"><div><h2>Recent activity</h2><div class="sub">Latest system updates</div></div></div>
+      <div class="activity">
+        <div class="activity-item"><div class="activity-icon">✓</div><div><p><strong>Appointment confirmed</strong><br>Sample patient booking with Dr. Meera</p><small>10 minutes ago</small></div></div>
+        <div class="activity-item"><div class="activity-icon">♙</div><div><p><strong>New patient registered</strong><br>Demo patient profile created</p><small>35 minutes ago</small></div></div>
+        <div class="activity-item"><div class="activity-icon">◷</div><div><p><strong>Appointment awaiting review</strong><br>Reception action required</p><small>1 hour ago</small></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="panel table-panel"><div class="table-head"><div><h2>Recent appointments</h2><div class="sub">A preview of your appointment schedule</div></div><a class="view-link" href="#" onclick="showPage('appointments');return false">View all →</a></div><div class="table-wrap"><table><thead><tr><th>Patient</th><th>Doctor</th><th>Department</th><th>Date & time</th><th>Status</th></tr></thead><tbody id="recentRows"></tbody></table></div></div>
+</section>
+<section class="page-section" id="appointments">
+  <div class="page-head"><div><h1>Appointments</h1><p>Review and track patient appointments.</p></div><button class="primary" onclick="alert('Demo only: appointment creation will be enabled after connecting the secure backend.')">＋ New appointment</button></div>
+  <div class="panel table-panel"><div class="table-head"><div><h2>All appointments</h2><div class="sub">Sample records for layout preview</div></div><div class="table-tools"><input class="search" id="appointmentSearch" placeholder="Search patient or doctor…"><select class="select" id="statusFilter"><option value="all">All statuses</option><option>Confirmed</option><option>Pending</option><option>Cancelled</option></select></div></div><div class="table-wrap"><table><thead><tr><th>Patient</th><th>Doctor</th><th>Department</th><th>Date & time</th><th>Status</th></tr></thead><tbody id="appointmentRows"></tbody></table></div></div>
+</section>
+<section class="page-section" id="patients"><div class="page-head"><div><h1>Patients</h1><p>Patient directory preview.</p></div></div><div class="panel"><h2>Patient directory</h2><p class="muted">Patient records will appear here after a secure connection to your hospital data source is implemented. No real patient information is included in this demo.</p></div></section>
+<section class="page-section" id="doctors"><div class="page-head"><div><h1>Doctors</h1><p>Doctor directory preview.</p></div></div><div class="panel"><h2>Doctor directory</h2><p class="muted">Your current n8n dashboard API derives doctor names from appointment records. A complete doctor directory needs a separate doctor master list.</p></div></section>
+<section class="page-section" id="analytics"><div class="page-head"><div><h1>Analytics</h1><p>Hospital performance overview.</p></div></div><div class="cards"><div class="stat"><div class="stat-top">Appointments this month</div><div class="stat-value">128</div><div class="stat-foot">Sample figure</div></div><div class="stat"><div class="stat-top">Confirmed</div><div class="stat-value">96</div><div class="stat-foot">Sample figure</div></div><div class="stat"><div class="stat-top">Pending</div><div class="stat-value">22</div><div class="stat-foot">Sample figure</div></div><div class="stat"><div class="stat-top">Cancelled</div><div class="stat-value">10</div><div class="stat-foot">Sample figure</div></div></div><div class="panel"><h2>Analytics connection required</h2><p class="muted">The chart and totals are demonstration values. Connect the analytics.get API action to show actual hospital metrics.</p></div></section>
+<section class="page-section" id="notifications"><div class="page-head"><div><h1>Notifications</h1><p>System and appointment alerts.</p></div></div><div class="panel"><h2>No live notifications connected</h2><p class="muted">Your current n8n dashboard API returns an empty notifications list. Connect a notification source to display real alerts.</p></div></section>
+<section class="page-section" id="settings"><div class="page-head"><div><h1>Settings</h1><p>Dashboard configuration.</p></div></div><div class="panel"><h2>Integration status</h2><p class="muted">Frontend: Static HTML demo<br>Hosting target: Netlify<br>Backend: n8n Cloud (not connected in this static file)<br>Authentication: Not enabled in this demo</p><div class="notice" style="margin-top:16px;margin-bottom:0">Before using real hospital data, add Clerk authentication and a server-side Netlify Function that verifies the user and securely calls n8n. Never expose API keys in browser code.</div></div></section>
+</div>
+</main>
+</div>
+<script>
+const appointments=[
+ {name:"Ananya Rao",initials:"AR",doctor:"Dr. Meera",dept:"Cardiology",date:"Today, 09:30 AM",status:"Confirmed"},
+ {name:"Rahul Kumar",initials:"RK",doctor:"Dr. Arjun",dept:"Orthopedics",date:"Today, 10:15 AM",status:"Pending"},
+ {name:"Priya Sharma",initials:"PS",doctor:"Dr. Meera",dept:"Cardiology",date:"Today, 11:00 AM",status:"Confirmed"},
+ {name:"Vikram Singh",initials:"VS",doctor:"Dr. Nisha",dept:"Neurology",date:"Today, 11:45 AM",status:"Cancelled"},
+ {name:"Sneha Patel",initials:"SP",doctor:"Dr. Arjun",dept:"Orthopedics",date:"Tomorrow, 09:00 AM",status:"Confirmed"},
+ {name:"Kiran Reddy",initials:"KR",doctor:"Dr. Nisha",dept:"Neurology",date:"Tomorrow, 10:30 AM",status:"Pending"}
+];
+function row(a){const s=a.status.toLowerCase();return `<tr><td><div class="patient"><span class="mini-avatar">${a.initials}</span>${a.name}</div></td><td>${a.doctor}</td><td>${a.dept}</td><td class="muted">${a.date}</td><td><span class="status ${s}">${a.status}</span></td></tr>`}
+document.getElementById('recentRows').innerHTML=appointments.slice(0,4).map(row).join('');
+function renderAppointments(){const q=(document.getElementById('appointmentSearch').value||'').toLowerCase();const s=document.getElementById('statusFilter').value;const rows=appointments.filter(a=>(s==='all'||a.status===s)&&(`${a.name} ${a.doctor} ${a.dept}`.toLowerCase().includes(q)));document.getElementById('appointmentRows').innerHTML=rows.length?rows.map(row).join(''):'<tr><td colspan="5" class="muted">No matching demo appointments.</td></tr>'}
+document.getElementById('appointmentSearch').addEventListener('input',renderAppointments);document.getElementById('statusFilter').addEventListener('change',renderAppointments);renderAppointments();
+function showPage(page){document.querySelectorAll('.page-section').forEach(x=>x.classList.toggle('active',x.id===page));document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page===page));const title=page.charAt(0).toUpperCase()+page.slice(1);document.getElementById('crumb').textContent=title;window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+</script>
+
+<script
+  defer
+  crossorigin="anonymous"
+  src="https://regular-donkey-8393.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"
+  type="text/javascript"></script>
+<script
+  defer
+  crossorigin="anonymous"
+  data-clerk-publishable-key="pk_test_cmVndWxhci1kb25rZXktODM5My5jbGVyay5hY2NvdW50cy5kZXYk"
+  src="https://regular-donkey-8393.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"
+  type="text/javascript"></script>
+<script>
+(function () {
+  const gate = document.getElementById('auth-gate');
+  const shell = document.getElementById('app-shell');
+  const signInMount = document.getElementById('clerk-sign-in');
+  const userButtonMount = document.getElementById('clerk-user-button');
+  const statusText = document.getElementById('api-status-text');
+  const statusPill = document.getElementById('api-status-pill');
+  const output = document.getElementById('live-api-output');
+  let userButtonMounted = false;
+  let apiRequestStarted = false;
+
+  function showApiState(label, detail, kind) {
+    statusPill.textContent = label;
+    statusPill.className = 'status ' + (kind || 'pending');
+    statusText.textContent = detail;
+  }
+
+  async function callHospitalApi(action) {
+    if (!window.Clerk || !Clerk.session) return;
+    const token = await Clerk.session.getToken();
+    if (!token) throw new Error('Clerk session token is not available.');
+    const response = await fetch('/.netlify/functions/dashboard', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + token
+      },
+      body: JSON.stringify({ action })
+    });
+    const raw = await response.text();
+    let data;
+    try { data = JSON.parse(raw); } catch { data = { response: raw }; }
+    if (!response.ok) {
+      const message = data && data.error ? data.error : 'Dashboard API request failed.';
+      throw new Error(message + ' (HTTP ' + response.status + ')');
+    }
+    return data;
+  }
+
+  async function activateDashboard() {
+    gate.style.display = 'none';
+    shell.style.display = 'grid';
+    if (!userButtonMounted) {
+      Clerk.mountUserButton(userButtonMount);
+      userButtonMounted = true;
+    }
+    if (apiRequestStarted) return;
+    apiRequestStarted = true;
+    showApiState('Checking', 'Checking the secure Netlify-to-n8n connection…', 'pending');
+    try {
+      const result = await callHospitalApi('dashboard.overview');
+      showApiState('Connected', 'The authenticated request reached your n8n dashboard API.', 'confirmed');
+      output.textContent = JSON.stringify(result, null, 2);
+    } catch (error) {
+      showApiState('Needs setup', error.message, 'pending');
+      output.textContent = 'Check Netlify Function deployment, environment variables, Clerk role metadata, and the n8n API credential.';
+      apiRequestStarted = false;
+    }
+  }
+
+  function showSignIn() {
+    shell.style.display = 'none';
+    gate.style.display = 'flex';
+    if (!signInMount.dataset.mounted) {
+      Clerk.mountSignIn(signInMount);
+      signInMount.dataset.mounted = 'true';
+    }
+    apiRequestStarted = false;
+  }
+
+  window.addEventListener('load', async function () {
+    try {
+      if (!window.Clerk) throw new Error('Clerk SDK did not load. Check the publishable key and Clerk domain.');
+      await Clerk.load({ ui: { ClerkUI: window.__internal_ClerkUICtor } });
+      Clerk.addListener(function ({ session, user }) {
+        if (session && user) activateDashboard();
+        else if (session === null || user === null) showSignIn();
+      });
+      if (Clerk.isSignedIn) await activateDashboard();
+      else showSignIn();
+    } catch (error) {
+      gate.style.display = 'flex';
+      signInMount.innerHTML = '<p style="color:#b42332">Authentication could not load: ' + String(error.message).replace(/[<>&]/g, '') + '</p>';
+    }
+  });
+})();
+</script>
+
+</body>
+</html>

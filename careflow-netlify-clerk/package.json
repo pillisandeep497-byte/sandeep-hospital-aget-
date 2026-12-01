@@ -1,0 +1,9 @@
+{
+  "name": "careflow-hospital-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@clerk/backend": "^2.0.0"
+  }
+}
